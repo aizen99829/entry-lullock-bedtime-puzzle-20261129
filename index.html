@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lullock — the bedtime puzzle that dims you to sleep</title>
+<meta name="description" content="Lullock is a slow, quiet constellation puzzle. Gather drifting stars, and the room grows darker and softer with every constellation, until a short breathing cue closes the night. No score, no timer, no fail state.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- The whole sky lives on one canvas: drifting stars, the faint
+       guide of the current constellation, and the soft glow of the
+       stars already gathered. Everything is drawn, nothing is an
+       image, so the page works with no network at all. -->
+  <canvas id="sky" aria-label="A quiet night sky. Drifting stars slowly cross it."></canvas>
+
+  <!-- The dimming veil. Its opacity deepens one slow step after
+       every finished constellation, over many seconds, so the
+       darkening feels like evening arriving rather than a switch. -->
+  <div id="dim" aria-hidden="true"></div>
+
+  <main id="stage">
+    <header id="masthead">
+      <h1>Lullock</h1>
+      <p class="tagline">a bedtime puzzle that dims you to sleep</p>
+    </header>
+
+    <!-- A single quiet line that changes as the night deepens.
+         It is the only narration: no score, no timer, no countdown. -->
+    <p id="whisper" aria-live="polite">tap a drifting star to gather it into the sky</p>
+
+    <!-- The breathing cue, hidden until the last constellation is
+         done. A circle that grows as you breathe in and shrinks as
+         you breathe out, with the words to match. -->
+    <section id="breath" hidden>
+      <div id="breath-circle" aria-hidden="true"></div>
+      <p id="breath-words">breathe in…</p>
+      <p id="breath-count">breath one of four</p>
+    </section>
+
+    <p id="goodnight" hidden>good night<span class="moon">☾</span></p>
+
+    <!-- Controls stay small and out of the way on purpose. Begin is
+         the only button the session needs to start — browsers only
+         allow sound after a gesture, so the first tap is also what
+         wakes the soft ambient hum. Sound can be hushed at any
+         moment, and Start over simply begins a fresh, equally
+         gentle night. -->
+    <div id="controls">
+      <button id="begin" type="button">Begin the night</button>
+      <button id="sound" type="button" aria-pressed="true" hidden>Sound: on</button>
+      <button id="again" type="button" hidden>Start over</button>
+    </div>
+
+    <footer id="foot">
+      <p>three quiet constellations, then four slow breaths</p>
+      <p class="tiny">no score · no timer · nothing to lose · all sound is made inside your browser</p>
+    </footer>
+  </main>
+
+  <script src="lullock.js"></script>
+</body>
+</html>

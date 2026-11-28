@@ -1,0 +1,202 @@
+/* Lullock — styles for a room getting darker, slowly.
+ *
+ * The palette is a night sky at dusk: deep indigo that deepens
+ * toward near-black as the session goes on. Text is a soft
+ * moon-white, never pure white, so nothing ever glares. Nothing
+ * here moves quickly; the longest transitions run for many
+ * seconds, because the dimming is the heart of the piece and it
+ * must feel like evening, not like a light switch.
+ */
+
+:root {
+  --ink: #dfe4f5;          /* soft moon-white for text */
+  --ink-dim: #9aa3c2;      /* quieter text for footnotes */
+  --sky-top: #1b2340;      /* dusk indigo at the top of the sky */
+  --sky-bottom: #0a0d1d;   /* deeper indigo at the horizon */
+  --gold: #f2d492;         /* warm starlight, used sparingly */
+  --veil: 0;               /* dimming veil opacity, driven by JS */
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The canvas fills the whole window and sits behind everything.
+   The stars are drawn on it; the page itself is the sky. */
+#sky {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: pointer;
+}
+
+/* The dimming veil: a plain dark layer whose opacity is the whole
+   dimming story. Nine seconds per step — slow enough that the eye
+   never catches the change happening, only that the room is
+   somehow darker than a moment ago. */
+#dim {
+  position: fixed;
+  inset: 0;
+  background: #02030a;
+  opacity: var(--veil);
+  transition: opacity 9s ease;
+  pointer-events: none;
+}
+
+/* The stage holds the words and buttons above the sky. It never
+   captures clicks meant for the stars: only the buttons inside it
+   are interactive, the rest lets taps fall through to the canvas. */
+#stage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4.5vh 20px 3.5vh;
+  pointer-events: none;
+  text-align: center;
+}
+
+#stage button { pointer-events: auto; }
+
+#masthead h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+  font-weight: 400;
+  letter-spacing: 0.35em;
+  text-indent: 0.35em; /* keeps the spaced letters centred */
+  text-shadow: 0 0 24px rgba(190, 205, 255, 0.45);
+}
+
+.tagline {
+  margin: 0.5rem 0 0;
+  font-style: italic;
+  color: var(--ink-dim);
+  letter-spacing: 0.08em;
+}
+
+/* The whisper line: the only narration in the whole session.
+   It fades in and out gently whenever the night changes. */
+#whisper {
+  margin: 0;
+  font-style: italic;
+  font-size: clamp(1.05rem, 2.4vw, 1.3rem);
+  color: var(--ink);
+  text-shadow: 0 1px 12px rgba(2, 3, 10, 0.8);
+  transition: opacity 3s ease;
+  max-width: 34rem;
+}
+
+/* Buttons are quiet pills: a hairline border, a translucent
+   fill, no bright colours. The Begin button is the warmest
+   thing on the page, because it is the invitation. */
+#controls {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+#controls button {
+  font-family: inherit;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  background: rgba(20, 28, 58, 0.55);
+  border: 1px solid rgba(223, 228, 245, 0.35);
+  border-radius: 999px;
+  padding: 0.7rem 1.5rem;
+  cursor: pointer;
+  transition: background 1.2s ease, border-color 1.2s ease, opacity 1.2s ease;
+}
+
+#controls button:hover,
+#controls button:focus-visible {
+  background: rgba(46, 58, 104, 0.65);
+  border-color: rgba(242, 212, 146, 0.7);
+  outline: none;
+}
+
+#begin { border-color: rgba(242, 212, 146, 0.65); }
+
+/* The breathing cue. The circle is a soft ring of moonlight that
+   grows on the inhale and shrinks on the exhale; the timing is
+   driven from JavaScript (4 seconds in, 6 seconds out) so the
+   words and the motion always agree. The transition here is the
+   same length as one breath phase, which is what makes the
+   movement feel continuous instead of stepped. */
+#breath {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  margin-top: -2vh;
+}
+
+#breath[hidden], #goodnight[hidden] { display: none; }
+
+#breath-circle {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 1px solid rgba(223, 228, 245, 0.55);
+  background: radial-gradient(circle, rgba(190, 205, 255, 0.22) 0%, rgba(190, 205, 255, 0.05) 65%, transparent 100%);
+  box-shadow: 0 0 42px rgba(160, 180, 240, 0.25);
+  transform: scale(0.72);
+  transition: transform 5s ease-in-out;
+}
+
+#breath-circle.inhale { transform: scale(1.18); }
+#breath-circle.exhale { transform: scale(0.72); }
+
+#breath-words {
+  margin: 0;
+  font-size: clamp(1.3rem, 3vw, 1.7rem);
+  font-style: italic;
+  letter-spacing: 0.12em;
+}
+
+#breath-count {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--ink-dim);
+  letter-spacing: 0.1em;
+}
+
+#goodnight {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-style: italic;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 26px rgba(190, 205, 255, 0.5);
+}
+
+#goodnight .moon { color: var(--gold); margin-left: 0.4em; }
+
+#foot { color: var(--ink-dim); font-size: 0.92rem; }
+#foot p { margin: 0.25rem 0; }
+#foot .tiny { font-size: 0.82rem; letter-spacing: 0.05em; }
+
+/* If the player prefers less motion, the stars drift barely at
+   all and the breathing circle changes size without the long
+   glide. The night stays calm either way. */
+@media (prefers-reduced-motion: reduce) {
+  #dim { transition-duration: 2s; }
+  #breath-circle { transition-duration: 1s; }
+  #whisper { transition-duration: 1s; }
+}
